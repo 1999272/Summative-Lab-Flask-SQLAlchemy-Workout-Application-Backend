@@ -20,3 +20,11 @@ with app.app_context():
     db.session.commit()
     db.session.add_all([leg_day, cardio_day])
     db.session.commit()
+
+    workout_exercises = [
+        WorkoutExercise(workout_id=leg_day.id, exercise_id=squat.id, sets=4, reps=12),
+        WorkoutExercise(workout_id=cardio_day.id, exercise_id=running.id, sets=1, reps=1, duration_seconds=1800),
+        WorkoutExercise(workout_id=leg_day.id, exercise_id=push_up.id, sets=3, reps=15),
+    ]
+    db.session.add_all(workout_exercises)
+    db.session.commit()

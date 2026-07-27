@@ -41,7 +41,7 @@ class WorkoutExercise(db.Model):
     exercise_id = db.Column(db.Integer, db.ForeignKey("exercises.id"), nullable=False)
     sets = db.Column(db.Integer, nullable=False)
     reps = db.Column(db.Integer, nullable=False)
-    durations_seconds = db.Column(db.Integer, nullable=True)
+    duration_seconds = db.Column(db.Integer, nullable=True)
 
     exercise = db.relationship("Exercise", back_populates="workout_exercises")
     workout = db.relationship("Workout", back_populates="workout_exercises")

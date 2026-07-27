@@ -21,3 +21,17 @@ def get_exercises():
         }
         for exercise in exercises
     ]), 200
+
+
+@app.get('/exercises/<int:exercise_id>')
+def get_exercise(exercise_id):
+    exercise = Exercise.query.get(exercise_id)
+    if not exercise:
+        return jsonify({"error": "Exercise not found."}), 404
+
+    return jsonify({
+        "id": exercise.id,
+        "name": exercise.name,
+        "category": exercise.category,
+        "equipment_needed": exercise.equipment_needed,
+    }), 200
