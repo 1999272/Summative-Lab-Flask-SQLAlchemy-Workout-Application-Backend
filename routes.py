@@ -1,4 +1,4 @@
-from flask import jsonify
+from flask import jsonify, request
 
 from app import app
 from models import Exercise, Workout, WorkoutExercise, db
@@ -35,3 +35,23 @@ def get_exercise(exercise_id):
         "category": exercise.category,
         "equipment_needed": exercise.equipment_needed,
     }), 200
+
+@app.post('/exercises')
+def create_exercise():
+    data = request.get_json()
+
+    exercise = Exercise(
+        name=data.get("name"),
+        category=data.get("category"),
+        equipment_needed=data.get("equipment_needed", False),
+    )
+
+    db.session.add(exercise)
+    db.session.commit()
+
+    return jsonify({
+        "id": exercise.id,
+        "name": exercise.name,
+        "category": exercise.category,
+        "equipment_needed": exercise.equipment_needed,
+    }), 201
