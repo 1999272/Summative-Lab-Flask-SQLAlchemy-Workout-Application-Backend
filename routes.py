@@ -7,3 +7,17 @@ from models import Exercise, Workout, WorkoutExercise, db
 @app.get('/')
 def index():
     return jsonify({"message": "Workout Tracker API is running."}), 200
+
+
+@app.get('/exercises')
+def get_exercises():
+    exercises = Exercise.query.all()
+    return jsonify([
+        {
+            "id": exercise.id,
+            "name": exercise.name,
+            "category": exercise.category,
+            "equipment_needed": exercise.equipment_needed,
+        }
+        for exercise in exercises
+    ]), 200
