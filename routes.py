@@ -121,3 +121,36 @@ def delete_workout(workout_id):
     db.session.commit()
 
     return jsonify({}), 204
+
+
+@app.post('/workouts/<int:workout_id>/exercises')
+def add_exercise_to_workout(workout_id):
+    workout = Workout.query.get(workout_id)
+    if not workout:
+        return jsonify({"error": "Workout not found."}), 404
+
+    data = request.get_json()
+
+    exercise = Exercise.query.get(data.get("exercise_id"))
+    if not exercise:
+        return jsonify({"error": "Exercise not found."}), 404
+
+    workout_exercise = WorkoutExercise(
+        workout_id=workout.id,
+        exercise_id=exercise.id,
+        sets=data.get("sets"),
+        reps=data.get("reps"),
+        duration_seconds=data.get("duration_seconds"),
+    )
+
+    db.session.add(workout_exercise)
+    db.session.commit()
+
+    return jsonify({
+        "id": workout_exercise.id,
+        "workout_id": workout_exercise.workout_id,
+        "exercise_id": workout_exercise.exercise_id,
+        "sets": workout_exercise.sets,
+        "reps": workout_exercise.reps,
+        "duration_seconds": workout_exercise.duration_seconds,
+    }), 201
