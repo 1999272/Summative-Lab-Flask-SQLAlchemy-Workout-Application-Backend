@@ -67,3 +67,30 @@ def delete_exercise(exercise_id):
     db.session.commit()
 
     return jsonify({}), 204
+
+
+@app.get('/workouts')
+def get_workouts():
+    workouts = Workout.query.all()
+    return jsonify([
+        {
+            "id": workout.id,
+            "date": workout.date,
+            "notes": workout.notes,
+        }
+        for workout in workouts
+    ]), 200
+
+
+@app.get('/workouts/<int:workout_id>')
+def get_workout(workout_id):
+    workout = Workout.query.get(workout_id)
+    if not workout:
+        return jsonify({"error": "Workout not found."}), 404
+        
+    return jsonify({
+        "id": workout.id,
+        "date": workout.date,
+        "notes": workout.notes,
+    }), 200
+    
