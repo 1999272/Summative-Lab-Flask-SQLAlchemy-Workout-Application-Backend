@@ -55,3 +55,15 @@ def create_exercise():
         "category": exercise.category,
         "equipment_needed": exercise.equipment_needed,
     }), 201
+
+
+@app.delete('/exercises/<int:exercise_id>')
+def delete_exercise(exercise_id):
+    exercise = Exercise.query.get(exercise_id)
+    if not exercise:
+        return jsonify({"error": "Exercise not found."}), 404
+
+    db.session.delete(exercise)
+    db.session.commit()
+
+    return jsonify({}), 204
