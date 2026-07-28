@@ -1,3 +1,4 @@
+from sqlalchemy import CheckConstraint, UniqueConstraint
 from datetime import datetime
 from flask_sqlalchemy import SQLAlchemy
 
@@ -16,6 +17,11 @@ class Exercise(db.Model):
         "WorkoutExercise",
         back_populates="exercise",
         cascade="all, delete-orphan",
+    )
+
+    __table_args__ = (
+        UniqueConstraint("name", name="uq_exercise_name"),
+        CheckConstraint("length(category) > 0", name="ck_exercise_category_not_empty"),
     )
 
 
@@ -45,3 +51,8 @@ class WorkoutExercise(db.Model):
 
     exercise = db.relationship("Exercise", back_populates="workout_exercises")
     workout = db.relationship("Workout", back_populates="workout_exercises")
+
+    __table_args__ = (
+        CheckConstraint("sets > 0", name="ck_workout_exercise_sets_positive"),
+        CheckConstraint("reps > 0", name="ck_workout_exercise_reps_positive"),
+    )
