@@ -1,3 +1,4 @@
+from sqlalchemy.orm import validates
 from sqlalchemy import CheckConstraint, UniqueConstraint
 from datetime import datetime
 from flask_sqlalchemy import SQLAlchemy
@@ -23,6 +24,21 @@ class Exercise(db.Model):
         UniqueConstraint("name", name="uq_exercise_name"),
         CheckConstraint("length(category) > 0", name="ck_exercise_category_not_empty"),
     )
+
+    @validates("name")
+    def validate_name(self, key, value):
+        if not value or not value.strip():
+            raise ValueError("Exercise name cannot be empty.")
+        if len(value) > 100:
+            raise ValueError("Exercise name must be 100 characters or fewer.")
+        return value.strip()
+
+    @validates("category")
+    def validate_category(self, key, value):
+        allowed = {"cardio", "strength", "flexibility", "balance"}
+        if value is None or value.lower() not in allowed:
+            raise ValueError(f"Category must be one of: {', '.join(sorted(allowed))}.")
+        return value.lower()
 
 
 class Workout(db.Model):
@@ -56,3 +72,15 @@ class WorkoutExercise(db.Model):
         CheckConstraint("sets > 0", name="ck_workout_exercise_sets_positive"),
         CheckConstraint("reps > 0", name="ck_workout_exercise_reps_positive"),
     )
+
+    @validates("sets")
+    def validate_sets(self, key, value):
+        if value is None or value <= 0:
+            raise ValueError("Sets must be a positive integer.")
+        return value
+
+    @validates("reps")
+    def validate_reps(self, key, value):
+        if value is None or value <= 0:
+            raise ValueError("Reps must be a positive integer.")
+        return value
