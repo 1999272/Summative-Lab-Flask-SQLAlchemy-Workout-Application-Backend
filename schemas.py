@@ -16,9 +16,6 @@ class ExerciseSchema(Schema):
     )
     equipment_needed = fields.Boolean(load_default=False)
 
-    exercise_schema = ExerciseSchema()
-    exercises_schema = ExerciseSchema(many=True)
-
 
 class WorkoutExerciseSchema(Schema):
     id = fields.Integer(dump_only=True)
@@ -37,7 +34,6 @@ class WorkoutExerciseSchema(Schema):
         allow_none=True,
         validate=validate.Range(min=1, error="Duration must be a positive number of seconds.")
     )
-    
 
 
 class WorkoutSchema(Schema):
@@ -49,6 +45,7 @@ class WorkoutSchema(Schema):
         validate=validate.Length(max=255, error="Notes must be 255 characters or fewer.")
     )
     workout_exercises = fields.Nested(WorkoutExerciseSchema, many=True, dump_only=True)
+
 
 exercise_schema = ExerciseSchema()
 exercises_schema = ExerciseSchema(many=True)
